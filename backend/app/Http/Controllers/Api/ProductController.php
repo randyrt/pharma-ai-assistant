@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Junges\Kafka\Facades\Kafka;
 
 class ProductController extends Controller
 {
@@ -33,6 +34,18 @@ class ProductController extends Controller
         $product = $request->user()
             ->products()
             ->create($validated);
+
+        Kafka::publish()
+            ->onTopic(config('services.kafka.product_topic'))
+            ->withKafkaKey((string) $product->id)
+            ->withBody([
+                'event' => 'product.created',
+                'event_id' => (string) str()->uuid(),
+                'occurred_at' => now()->toIso8601String(),
+                'product' => $product->toArray(),
+                'user_id' => $request->user()->id,
+            ])
+            ->send();
 
         return response()->json([
             'message' => 'Produit créé avec succès.',

@@ -41,4 +41,8 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
+    'kafka' => [
+        'product_topic' => env('KAFKA_PRODUCT_TOPIC', 'products'),
+    ],
+
 ];

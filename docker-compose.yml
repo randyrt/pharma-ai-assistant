@@ -1,6 +1,9 @@
 services:
   app:
-    image: sail-8.4/app:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: pharma-laravel-app:latest
     container_name: laravel_app
     working_dir: /var/www/html
     volumes:
@@ -8,6 +11,9 @@ services:
     depends_on:
       - db
       - redis
+    networks:
+      - default
+      - kafka-network
 
   nginx:
     image: nginx:latest
@@ -63,7 +69,7 @@ services:
       - "1025:1025"
 
   queue:
-    image: sail-8.4/app:latest
+    image: pharma-laravel-app:latest
     container_name: laravel_queue
     working_dir: /var/www/html
     volumes:
@@ -73,7 +79,15 @@ services:
       - db
       - redis
       - mailhog
+    networks:
+      - default
+      - kafka-network
 
 volumes:
   dbdata:
   redisdata:
+
+networks:
+  kafka-network:
+    external: true
+    name: kafka_kafka-network
